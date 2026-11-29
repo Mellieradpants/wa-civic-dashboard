@@ -43,3 +43,43 @@ The cumulative stats in data/wa/test-results.json include a testedBillNumbers ar
 The Ongoing Commitment
 
 Every new bill is a new test. This system does not get tested once at launch and left alone. The legislature keeps producing legislation and the pipeline has to keep up. When something breaks, the record shows what broke, when, and why. That is the accountability layer. It exists so that the people relying on this system can know it is being watched.
+
+## Legacy legislation reader acceptance
+
+Run npm ci, npx playwright-core install chromium, and npm run test:reader.
+The test opens legislation.html in Chromium and invokes the dashboard API
+handlers for browser requests. The handlers retrieve SHA-256-checked original
+Washington Legislature response bodies from data/wa/reader-fixtures. The replay
+covers document metadata, search results and bill HTML. It blocks uncaptured
+upstream requests. Hosting, live WA availability and prior-law comparisons are
+outside the replay. The comparison path in draft PR #135 has its own checks.
+
+Source-reviewed expectations for these profiles come from the recorded official
+HTML, including the proposed text in amendatory sections.
+
+- Introduced HB 1541 section 1(1)(d) and 2ESHB 1541 section 1(1)(e) each limit
+  an organization to one official representative at a time.
+- Introduced HB 1085 section 2 requires posting signage. Section 3 allows
+  exclusion for up to 12 months if a public school student interferes as
+  described during extracurricular athletics. Section 4 prohibits intimidation
+  by threat of force or violence against the specified protected people while
+  peacefully performing duties or studies. That violation is a gross
+  misdemeanor with up to a $500 fine, six months in jail, or both.
+- 2SHB 1085 is a saved example of the incoming-version workflow with shared
+  checks and semantic review pending.
+
+Add historical, incoming and revised versions in cases.json (or point
+READER_CASES_FILE at another case list). Capture each upstream response in
+responses.json with its exact URL, body, status, content type and SHA-256. Give
+each case its own designation and official source URL. Add a semantic review
+profile only after reviewing the official version. Omit review for unreviewed
+versions. All cohorts use the same navigation, designation, source and render
+checks.
+
+The GitHub workflow uploads legacy-reader-results for the current attempt. Its
+JSON includes the Git commit, whether the worktree was modified, and every
+attempt's automated and semantic status. A failed shared or reviewed check,
+an unscored attempt, or an undetected control mutation fails the job. Pending
+semantic review is visible as unreviewed and does not fail a shared-check
+pass. The report contains no carried-forward passes. The existing API corpus
+workflow remains available for diagnosis.

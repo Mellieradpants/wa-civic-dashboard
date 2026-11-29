@@ -198,7 +198,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const textData = await fetchBillTextData(billNumber, biennium);
+    const textData = await fetchBillTextData(billNumber, biennium, req.query.billId);
     const sections = textData.sections || [];
     const selectedUnits = sections.flatMap(selectMeaningUnitsFromSection);
     const ruleUnits = buildRuleUnits(selectedUnits);
