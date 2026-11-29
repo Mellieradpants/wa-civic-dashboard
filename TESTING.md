@@ -12,3 +12,27 @@ The migration tests also verify that literal Selection leaves prior and cited
 context available to Meaning, that malformed Washington source stops before
 indexing and linked lookup, and that verification reports a failed lookup
 separately from an unchecked reference.
+
+## Source-anchored reader acceptance for HB 1085 §4
+
+Run npm ci, npx playwright-core install chromium, then
+node scripts/test-hb1085-reader.js. The probe replays the same checked official
+response bodies as the legacy HB 1085 case. The browser searches for and
+selects introduced HB 1085 via legislation.html, checks view=reader, opens
+Section 4, and follows the official HTML link. The reviewed expectation is
+that §4 prohibits intimidation by threat of force or violence against the
+specified people while peacefully performing their duties or studies, and
+that violating §4 can lead to a gross-misdemeanor penalty of up to $500,
+six months in jail, or both. The Section 4 panel and the penalty's own trigger
+wording establish the scope even when the two statements occupy separate
+paragraphs. The reader links to the whole official bill and shows §4 source
+text in the panel.
+
+The full API probe reports architecture evidence separately. At 909a75a,
+Structure indexed the conduct and penalty as separate subsection blocks.
+Meaning preserved both passages, left the conduct's force unset, and retained
+the jail cap and alternatives in prose. The penalty's internal cross-reference
+resolved to the §4 heading's source range. The projected reader payload
+omitted the cross-reference record. The text's phrase "this section" remains
+visible in the reader. This test covers the section-level reference and
+makes no claim about a conduct-to-penalty Meaning relationship.

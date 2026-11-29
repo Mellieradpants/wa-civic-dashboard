@@ -1,0 +1,23 @@
+[
+  {
+    "url": "https://lawfilesext.leg.wa.gov/biennium/2025-26/Htm/Bills/House%20Bills/1085.htm",
+    "file": "hb1085.html",
+    "status": 200,
+    "contentType": "text/html",
+    "sha256": "dea4c1cca8845ae11fb35eafa1fb0640f837e87afcc7b8a110ccb7ba27fa2b63"
+  },
+  {
+    "url": "https://app.leg.wa.gov/bi/tld/documentsearchresults?biennium=2025-26&documentType=1&name=1085",
+    "file": "documents-1085.html",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "sha256": "25611c7725355058d58f569076acde17e2c4ed15000df062191f10abbc928fb8"
+  },
+  {
+    "url": "https://wslwebservices.leg.wa.gov/legislationservice.asmx/GetLegislation?biennium=2025-26&billNumber=1085",
+    "file": "legislation-1085.xml",
+    "status": 200,
+    "contentType": "text/xml; charset=utf-8",
+    "sha256": "8239ff5dad2cbad3cfa9e383375c6c2485f50fecef5094ea208e6110fed9ea89"
+  }
+]

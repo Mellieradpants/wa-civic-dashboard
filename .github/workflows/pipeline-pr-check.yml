@@ -11,6 +11,8 @@ on:
       - 'legislation.html'
       - 'scripts/test-bills.js'
       - 'scripts/test-structure-selection.js'
+      - 'scripts/test-hb1085-reader.js'
+      - 'data/wa/hb1085-reader/**'
       - 'data/wa/parser-fixtures/**'
       - 'package*.json'
 
@@ -29,3 +31,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+
+  hb1085-reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-hb1085-reader.js
