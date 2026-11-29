@@ -1,0 +1,38 @@
+name: Legacy legislation reader acceptance
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'legislation.html'
+      - 'server.js'
+      - 'api/**'
+      - 'lib/**'
+      - 'scripts/test-reader.js'
+      - 'data/wa/reader-fixtures/**'
+      - 'package*.json'
+      - '.github/workflows/reader-acceptance.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run test:reader
+        env:
+          READER_RESULTS_PATH: reader-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: legacy-reader-results
+          path: reader-results.json

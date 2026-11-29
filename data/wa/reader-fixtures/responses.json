@@ -1,0 +1,58 @@
+{
+  "hb1541": {
+    "url": "https://lawfilesext.leg.wa.gov/biennium/2025-26/Htm/Bills/House%20Bills/1541.htm",
+    "file": "hb1541.html",
+    "status": 200,
+    "contentType": "text/html",
+    "sha256": "3f6c4293e79c849cca02061d46bb9b5dc0b4419eb95600d10eed6dd184e6a110"
+  },
+  "2eshb1541": {
+    "url": "https://lawfilesext.leg.wa.gov/biennium/2025-26/Htm/Bills/House%20Bills/1541-S.E2.htm",
+    "file": "2eshb1541.html",
+    "status": 200,
+    "contentType": "text/html",
+    "sha256": "0d0f26018882e52eed7f0c2331cf821f15011a92fdd5e31b9031bd9054e35168"
+  },
+  "hb1085": {
+    "url": "https://lawfilesext.leg.wa.gov/biennium/2025-26/Htm/Bills/House%20Bills/1085.htm",
+    "file": "hb1085.html",
+    "status": 200,
+    "contentType": "text/html",
+    "sha256": "dea4c1cca8845ae11fb35eafa1fb0640f837e87afcc7b8a110ccb7ba27fa2b63"
+  },
+  "documents-1541": {
+    "url": "https://app.leg.wa.gov/bi/tld/documentsearchresults?biennium=2025-26&documentType=1&name=1541",
+    "file": "documents-1541.html",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "sha256": "60364dca56f7491095d4d1c641b4d6e59c7f6d1e5fa02e3e64c56564af399338"
+  },
+  "legislation-1541": {
+    "url": "https://wslwebservices.leg.wa.gov/legislationservice.asmx/GetLegislation?biennium=2025-26&billNumber=1541",
+    "file": "legislation-1541.xml",
+    "status": 200,
+    "contentType": "text/xml; charset=utf-8",
+    "sha256": "e814457226d417ea75b43ffbe443ed624ef2e874002073a5e2c4372f3875e3cb"
+  },
+  "documents-1085": {
+    "url": "https://app.leg.wa.gov/bi/tld/documentsearchresults?biennium=2025-26&documentType=1&name=1085",
+    "file": "documents-1085.html",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "sha256": "25611c7725355058d58f569076acde17e2c4ed15000df062191f10abbc928fb8"
+  },
+  "legislation-1085": {
+    "url": "https://wslwebservices.leg.wa.gov/legislationservice.asmx/GetLegislation?biennium=2025-26&billNumber=1085",
+    "file": "legislation-1085.xml",
+    "status": 200,
+    "contentType": "text/xml; charset=utf-8",
+    "sha256": "8239ff5dad2cbad3cfa9e383375c6c2485f50fecef5094ea208e6110fed9ea89"
+  },
+  "2shb1085": {
+    "status": 200,
+    "contentType": "text/html",
+    "url": "https://lawfilesext.leg.wa.gov/biennium/2025-26/Htm/Bills/House%20Bills/1085-S2.htm",
+    "sha256": "c35ec131664e46c1005ea5192ff7f39a9b405d1321cea5d1f483dc73b6b6ade6",
+    "file": "2shb1085.html"
+  }
+}

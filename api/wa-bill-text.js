@@ -143,10 +143,26 @@ function buildPreSourceLog(sections, rawHtml, preStruckText) {
   return preamble;
 }
 
-function findHtmlDocumentUrl(html, billNumber) {
+function versionFilename(billId, billNumber) {
+  const match = /^(\d*E)?(\d*S)?(HB|SB)\s+(\d+)$/i.exec(String(billId).trim());
+  if (!match || match[4] !== billNumber) throw new Error("Invalid bill designation for document lookup");
+  const [, engrossed, substitute, chamber] = match;
+  const sub = substitute ? "-S" + substitute.slice(0, -1) : "";
+  const eng = engrossed ? (sub ? ".E" : "-E") + engrossed.slice(0, -1) : "";
+  return { filename: (billNumber + sub + eng + ".htm").toLowerCase(), chamber: chamber[0].toUpperCase() };
+}
+
+function findHtmlDocumentUrl(html, billNumber, version) {
   const matches = [...String(html).matchAll(/<a[^>]+href="([^"]+)"[^>]*>/gi)];
   for (const [, href] of matches) {
     const url = href.replace(/&amp;/g, "&");
+    if (version) {
+      const candidate = new URL(url, DOCUMENT_SEARCH_BASE);
+      const directory = version.chamber === "H" ? "/house%20bills/" : "/senate%20bills/";
+      if (candidate.protocol === "https:" && candidate.hostname === "lawfilesext.leg.wa.gov" &&
+          candidate.pathname.toLowerCase().endsWith(directory + version.filename)) return candidate.href;
+      continue;
+    }
     if (/\.html?(\?|$)/i.test(url) && url.includes(billNumber)) {
       return url.startsWith("http") ? url : `https://app.leg.wa.gov${url}`;
     }
@@ -154,14 +170,15 @@ function findHtmlDocumentUrl(html, billNumber) {
   return null;
 }
 
-async function fetchBillHtml(billNumber, biennium) {
+async function fetchBillHtml(billNumber, biennium, billId) {
+  const version = billId ? versionFilename(billId, billNumber) : null;
   const searchUrl = `${DOCUMENT_SEARCH_BASE}?${new URLSearchParams({ biennium, documentType: "1", name: billNumber })}`;
   const searchRes = await fetch(searchUrl, { headers: { Accept: "text/html, */*" } });
   if (!searchRes.ok) throw new Error(`Document search failed: HTTP ${searchRes.status}`);
 
   const searchHtml = await searchRes.text();
-  const docUrl = findHtmlDocumentUrl(searchHtml, billNumber);
-  if (!docUrl) throw new Error("No HTML bill document found in document search results");
+  const docUrl = findHtmlDocumentUrl(searchHtml, billNumber, version);
+  if (!docUrl) throw new Error(`No official HTML document found for ${billId || billNumber}`);
 
   const docRes = await fetch(docUrl, { headers: { Accept: "text/html, text/plain, */*" } });
   if (!docRes.ok) throw new Error(`Bill document fetch failed: HTTP ${docRes.status}`);
@@ -208,8 +225,8 @@ function splitIntoSections(text) {
   return sections;
 }
 
-export async function fetchBillTextData(billNumber, biennium) {
-  const { html: rawDocument, sourceUrl } = await fetchBillHtml(billNumber, biennium);
+export async function fetchBillTextData(billNumber, biennium, billId) {
+  const { html: rawDocument, sourceUrl } = await fetchBillHtml(billNumber, biennium, billId);
   const preStruckText = cleanHtmlToText(rawDocument);
   const text = stripEndMarker(
     preStruckText
@@ -249,22 +266,14 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { html: rawDocument, sourceUrl } = await fetchBillHtml(billNumber, biennium);
-    const preStruckText = cleanHtmlToText(rawDocument);
-    const text = stripEndMarker(
-      preStruckText
-        .replace(/\(\([\s\S]*?\)\)/g, "")
-        .replace(/ {2,}/g, " ")
-        .trim()
-    );
-    const sections = splitIntoSections(text);
-    const preSourceLog = buildPreSourceLog(sections, rawDocument, preStruckText);
+    const { sourceDocument, text, sections, preSourceLog } =
+      await fetchBillTextData(billNumber, biennium, req.query.billId);
 
     return res.status(200).json({
       sourceSystem: "Washington State Legislature official bill document",
       billNumber,
       biennium,
-      sourceDocument: { url: sourceUrl, file_type: "html" },
+      sourceDocument,
       textCharacterCount: text.length,
       sectionCount: sections.length,
       sections,
