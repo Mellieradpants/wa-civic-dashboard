@@ -79,7 +79,9 @@ function reviewedChecks(entry, {summary}) {
 }
 const mutations = {
   "representation-cap": [
-    ["mismatched version", "analyzed document", o => ({...o, analyzed: "https://example.invalid/wrong-version.htm"})],
+    ["mismatched version", "analyzed document", o => ({
+      ...o, analyzed: o.analyzed === manifest.hb1541.url ? manifest["2eshb1541"].url : manifest.hb1541.url,
+    })],
     ["reversed prohibition", "one-representative maximum", o => ({...o, summary: o.summary.replace(/No organization (?:shall|may) have more than one official representative/i, "No organization must have more than one official representative")})],
   ],
   "school-safety": [
@@ -91,7 +93,10 @@ const mutations = {
 const git = (...args) => execFileSync("git", args, {encoding: "utf8"}).trim();
 const report = {
   commit: git("rev-parse", "HEAD"), workingTreeModified: Boolean(git("status", "--porcelain")),
-  route: "/legislation.html (legacy)", attempts: [],
+  route: "/legislation.html (legacy)",
+  attempts: cases.map(entry => ({
+    ...entry, automated: "unscored", semantic: entry.review ? "unscored" : "unreviewed",
+  })),
 };
 const profile = await mkdtemp(join(tmpdir(), "wa-reader-"));
 let context;
@@ -128,9 +133,8 @@ try {
       return route.fulfill({status: 500, json: {message: error.message}});
     }
   });
-  for (const entry of cases) {
-    const attempt = {...entry, automated: "unscored", semantic: entry.review ? "unscored" : "unreviewed"};
-    report.attempts.push(attempt);
+  for (const attempt of report.attempts) {
+    const entry = attempt;
     missing.clear();
     const page = await context.newPage();
     try {
