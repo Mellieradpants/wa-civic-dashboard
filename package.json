@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node scripts/populate-bill-index.js",
     "start": "node server.js",
+    "test:reader": "node scripts/test-reader.js",
     "test": "node --test scripts/test-bills.js scripts/test-structure-selection.js"
   },
   "dependencies": {

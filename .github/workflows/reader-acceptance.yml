@@ -1,0 +1,51 @@
+name: Legacy legislation reader acceptance
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'legislation.html'
+      - 'server.js'
+      - 'api/**'
+      - 'lib/**'
+      - 'scripts/test-reader.js'
+      - 'data/wa/reader-fixtures/**'
+      - 'package*.json'
+      - '.github/workflows/reader-acceptance.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Identify the reader route
+        id: route
+        run: |
+          if test -f scripts/test-hb1085-reader.js; then
+            echo "The source-anchored reader is covered by Pipeline PR check." >> "$GITHUB_STEP_SUMMARY"
+            echo "legacy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "legacy=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.route.outputs.legacy == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.route.outputs.legacy == 'true'
+        run: npm ci
+      - if: steps.route.outputs.legacy == 'true'
+        run: npx playwright-core install --with-deps chromium
+      - if: steps.route.outputs.legacy == 'true'
+        run: npm run test:reader
+        env:
+          READER_RESULTS_PATH: reader-results.json
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.route.outputs.legacy == 'true'
+        with:
+          name: legacy-reader-results
+          path: reader-results.json

@@ -146,10 +146,26 @@ function buildPreSourceLog(sections, rawHtml, preStruckText) {
   return preamble;
 }
 
-function findHtmlDocumentUrl(html, billNumber) {
+function versionFilename(billId, billNumber) {
+  const match = /^(\d*E)?(\d*S)?(HB|SB)\s+(\d+)$/i.exec(String(billId).trim());
+  if (!match || match[4] !== billNumber) throw new Error("Invalid bill designation for document lookup");
+  const [, engrossed, substitute, chamber] = match;
+  const sub = substitute ? "-S" + substitute.slice(0, -1) : "";
+  const eng = engrossed ? (sub ? ".E" : "-E") + engrossed.slice(0, -1) : "";
+  return { filename: (billNumber + sub + eng + ".htm").toLowerCase(), chamber: chamber[0].toUpperCase() };
+}
+
+function findHtmlDocumentUrl(html, billNumber, version) {
   const matches = [...String(html).matchAll(/<a[^>]+href="([^"]+)"[^>]*>/gi)];
   for (const [, href] of matches) {
     const url = href.replace(/&amp;/g, "&");
+    if (version) {
+      const candidate = new URL(url, DOCUMENT_SEARCH_BASE);
+      const directory = version.chamber === "H" ? "/house%20bills/" : "/senate%20bills/";
+      if (candidate.protocol === "https:" && candidate.hostname === "lawfilesext.leg.wa.gov" &&
+          candidate.pathname.toLowerCase().endsWith(directory + version.filename)) return candidate.href;
+      continue;
+    }
     if (/\.html?(\?|$)/i.test(url) && url.includes(billNumber)) {
       return url.startsWith("http") ? url : `https://app.leg.wa.gov${url}`;
     }
@@ -157,14 +173,15 @@ function findHtmlDocumentUrl(html, billNumber) {
   return null;
 }
 
-async function fetchBillHtml(billNumber, biennium) {
+async function fetchBillHtml(billNumber, biennium, billId) {
+  const version = billId ? versionFilename(billId, billNumber) : null;
   const searchUrl = `${DOCUMENT_SEARCH_BASE}?${new URLSearchParams({ biennium, documentType: "1", name: billNumber })}`;
   const searchRes = await fetch(searchUrl, { signal: AbortSignal.timeout(12000), headers: { Accept: "text/html, */*" } });
   if (!searchRes.ok) throw new Error(`Document search failed: HTTP ${searchRes.status}`);
 
   const searchHtml = await searchRes.text();
-  const docUrl = findHtmlDocumentUrl(searchHtml, billNumber);
-  if (!docUrl) throw new Error("No HTML bill document found in document search results");
+  const docUrl = findHtmlDocumentUrl(searchHtml, billNumber, version);
+  if (!docUrl) throw new Error(`No official HTML document found for ${billId || billNumber}`);
 
   return fetchWashingtonDocument(docUrl);
 }
@@ -234,8 +251,8 @@ function splitIntoSections(text) {
   return sections;
 }
 
-export async function fetchBillTextData(billNumber, biennium, { documentUrl, beforeUrl, contextUrls = [], includeAnalysis = false, autoRetrieve = true } = {}) {
-  const captured = documentUrl ? await fetchWashingtonDocument(documentUrl) : await fetchBillHtml(billNumber, biennium);
+export async function fetchBillTextData(billNumber, biennium, { billId, documentUrl, beforeUrl, contextUrls = [], includeAnalysis = false, autoRetrieve = true } = {}) {
+  const captured = documentUrl ? await fetchWashingtonDocument(documentUrl) : await fetchBillHtml(billNumber, biennium, billId);
   const { html: rawDocument, sourceUrl } = captured;
   const analysis = includeAnalysis ? await analyzeCapturedBill(captured, { billNumber, biennium, beforeUrl, contextUrls, autoRetrieve, fetchDocument: fetchWashingtonDocument }) : null;
   if (analysis && analysis.documents[0].structure.status !== "indexed") {
@@ -302,7 +319,7 @@ export default async function handler(req, res) {
   try {
     const contextUrls = [].concat(req.query.contextUrl || []).slice(0, 6);
     const data = await fetchBillTextData(billNumber, biennium, {
-      documentUrl: req.query.documentUrl, beforeUrl: req.query.beforeUrl, contextUrls, includeAnalysis: true, autoRetrieve: req.query.retrieve !== "false",
+      billId: req.query.billId, documentUrl: req.query.documentUrl, beforeUrl: req.query.beforeUrl, contextUrls, includeAnalysis: true, autoRetrieve: req.query.retrieve !== "false",
     });
     const { text, analysis, ...response } = data;
     response.analysis = req.query.view === "reader" ? readerView(analysis) : analysis;

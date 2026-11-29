@@ -1,0 +1,27 @@
+[
+  {
+    "designation": "HB 1541",
+    "cohort": "historical",
+    "source": "https://lawfilesext.leg.wa.gov/biennium/2025-26/Htm/Bills/House%20Bills/1541.htm",
+    "review": "representation-cap",
+    "atLargeSeats": "Four"
+  },
+  {
+    "designation": "2ESHB 1541",
+    "cohort": "revised",
+    "source": "https://lawfilesext.leg.wa.gov/biennium/2025-26/Htm/Bills/House%20Bills/1541-S.E2.htm",
+    "review": "representation-cap",
+    "atLargeSeats": "Six"
+  },
+  {
+    "designation": "HB 1085",
+    "cohort": "historical",
+    "source": "https://lawfilesext.leg.wa.gov/biennium/2025-26/Htm/Bills/House%20Bills/1085.htm",
+    "review": "school-safety"
+  },
+  {
+    "designation": "2SHB 1085",
+    "cohort": "incoming",
+    "source": "https://lawfilesext.leg.wa.gov/biennium/2025-26/Htm/Bills/House%20Bills/1085-S2.htm"
+  }
+]

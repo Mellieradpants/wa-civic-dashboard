@@ -601,6 +601,7 @@
         </article>
         <article class="reader-card">
           <p class="reader-label">Plain meaning</p>
+          <a id="bill-analyzed-source" target="_blank" rel="noopener noreferrer" hidden>Open analyzed official bill text</a>
           <p id="bill-doc-plain-summary" class="reader-text process-note"></p>
           <div id="summary-actions" class="summary-actions" style="display:none">
             <button id="summary-copy-btn" class="summary-btn" type="button">Copy</button>
@@ -767,7 +768,7 @@
       const billNum = record.bill_number || detail?.billNumber || String(record.bill_id_display || "").replace(/[^0-9]/g, "");
       const biennium = detail?.biennium || record.session || "2025-26";
       if (!billNum) return null;
-      return `/api/wa-bill-text?billNumber=${encodeURIComponent(billNum)}&biennium=${encodeURIComponent(biennium)}&view=reader`;
+      return `/api/wa-bill-text?${billDocumentQuery(record, billNum, biennium)}&view=reader`;
     }
 
     function getBillType(billId) {
@@ -789,7 +790,7 @@
     }
 
     function renderBillFromRecord(record, detail = null) {
-      const billId = detail?.currentStatus?.billId || record.bill_id_display || record.bill_number || "";
+      const billId = record.bill_id_display || detail?.currentStatus?.billId || record.bill_number || "";
       const title = detail?.title || record.title || "";
 
       billNumber.textContent = [billId, title].filter(Boolean).join(" — ");
@@ -860,6 +861,14 @@
         card.appendChild(text);
         billSectionsList.appendChild(card);
       });
+    }
+
+    function billDocumentQuery(record, billNumber, biennium) {
+      const query = new URLSearchParams({ billNumber, biennium });
+      if (/^(?:\d*E)?(?:\d*S)?[HS]B\s+\d+$/i.test(record.bill_id_display || "")) {
+        query.set("billId", record.bill_id_display);
+      }
+      return query;
     }
 
     function renderSectionInterpretations(analysis) {
@@ -994,6 +1003,9 @@
       const billNum = record.bill_number || detail?.billNumber || String(record.bill_id_display || "").replace(/[^0-9]/g, "");
       const biennium = detail?.biennium || record.session || "2025-26";
 
+      const sourceLink = document.getElementById("bill-analyzed-source");
+      sourceLink.hidden = true;
+      sourceLink.removeAttribute("href");
       billDocPlainSummary.textContent = "";
       resetSummaryControls();
 
@@ -1004,7 +1016,7 @@
       try {
         const textData = textDataPromise
           ? await textDataPromise
-          : await fetch(`/api/wa-bill-text?${new URLSearchParams({ billNumber: billNum, biennium, view: "reader" })}`, { cache: "no-store" })
+          : await fetch(buildTextPath(record, detail), { cache: "no-store" })
               .then(r => { if (!r.ok) throw new Error(`Bill text fetch: HTTP ${r.status}`); return r.json(); });
 
         const analysis = textData.analysis;
@@ -1016,6 +1028,10 @@
         if (sectionTypes.length) applySectionTypeBadges(sectionTypes);
 
         if (plainMeaning) {
+          if (textData.sourceDocument?.url) {
+            sourceLink.href = textData.sourceDocument.url;
+            sourceLink.hidden = false;
+          }
           const comparisons = analysis.meaning.lenses.flatMap(({ lens, findings }) => findings
             .filter(finding => finding.status === "supported")
             .map(finding => {
